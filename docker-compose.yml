@@ -1,0 +1,14 @@
+# Local services that Supabase does not provide. Run `pnpm services:up`.
+# Postgres, Auth and Storage come from Supabase (cloud project, or `supabase start` locally).
+services:
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 10
+  mailpit:
+    # Catches outgoing app email locally (UI at http://localhost:8025). Used from Step 4 onward.
+    image: axllent/mailpit:latest
+    ports: ["1025:1025", "8025:8025"]
