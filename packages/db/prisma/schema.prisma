@@ -1,0 +1,123 @@
+// Orbitly data model: Step 1 (foundation).
+//
+// Tenancy:   Agency (top-level tenant)  ──<  Location (sub-account)
+// Identity:  User is global (one login across agencies). User.id is the Supabase Auth user id
+//            (auth.users.id); passwords, sessions and refresh tokens live in Supabase Auth.
+// Access:    AgencyMember (role per agency) and LocationMember (role per location).
+//
+// RULE FOR LATER STEPS: every business table (contacts, opportunities, messages, ...) must
+// carry `locationId` (and usually `agencyId`) and be listed in TENANT_SCOPED_MODELS in
+// src/tenant.ts so queries are automatically scoped to the active location.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../generated/prisma"
+  moduleFormat = "cjs"
+}
+
+// Connection strings are in prisma.config.ts (migrations, DIRECT_URL) and src/client.ts (runtime, DATABASE_URL).
+datasource db {
+  provider = "postgresql"
+}
+
+enum AgencyRole {
+  OWNER
+  ADMIN
+  USER
+}
+
+enum LocationRole {
+  ADMIN
+  USER
+}
+
+model Agency {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  /// White-label fields are filled in Step 14.
+  brandName String?
+  logoUrl   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  locations Location[]
+  members   AgencyMember[]
+  auditLogs AuditLog[]
+}
+
+/// A sub-account: one business the agency serves. Almost all product data hangs off this.
+model Location {
+  id        String    @id @default(cuid())
+  agencyId  String
+  name      String
+  timezone  String    @default("UTC")
+  phone     String?
+  website   String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+
+  agency    Agency           @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  members   LocationMember[]
+  auditLogs AuditLog[]
+
+  @@index([agencyId])
+}
+
+/// Profile row for a Supabase Auth user. `id` equals auth.users.id (the JWT `sub`).
+model User {
+  id        String   @id @db.Uuid
+  email     String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  agencyMemberships   AgencyMember[]
+  locationMemberships LocationMember[]
+}
+
+model AgencyMember {
+  id        String     @id @default(cuid())
+  agencyId  String
+  userId    String     @db.Uuid
+  role      AgencyRole
+  createdAt DateTime   @default(now())
+
+  agency Agency @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([agencyId, userId])
+  @@index([userId])
+}
+
+model LocationMember {
+  id         String       @id @default(cuid())
+  locationId String
+  userId     String       @db.Uuid
+  role       LocationRole
+  createdAt  DateTime     @default(now())
+
+  location Location @relation(fields: [locationId], references: [id], onDelete: Cascade)
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([locationId, userId])
+  @@index([userId])
+}
+
+/// Tenant-scoped example table and a real audit trail for admin actions.
+model AuditLog {
+  id         String   @id @default(cuid())
+  agencyId   String
+  locationId String?
+  actorId    String?  @db.Uuid
+  action     String
+  meta       Json?
+  createdAt  DateTime @default(now())
+
+  agency   Agency    @relation(fields: [agencyId], references: [id], onDelete: Cascade)
+  location Location? @relation(fields: [locationId], references: [id], onDelete: Cascade)
+
+  @@index([agencyId, createdAt])
+  @@index([locationId, createdAt])
+}
