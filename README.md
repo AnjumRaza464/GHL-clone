@@ -62,10 +62,11 @@ later, in your hosting provider's environment settings.
    - *Transaction pooler* (port **6543**) → `DATABASE_URL`
    - *Session pooler* (port **5432**) or *Direct connection* → `DIRECT_URL`
    Replace `[YOUR-PASSWORD]` with the database password.
-3. **API keys.** Project Settings → **API Keys** (and **Data API** for the URL):
-   - Project URL → `SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_URL`
-   - `anon` / publishable key → `SUPABASE_ANON_KEY` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-   - `service_role` / secret key → `SUPABASE_SERVICE_ROLE_KEY` (**server only, never in the browser**)
+3. **API keys.** Project Settings → **API Keys**. This project uses Supabase's new key format
+   (the legacy `anon` / `service_role` keys are being retired):
+   - Project URL → `SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_URL` (already filled in `.env.example`)
+   - Publishable key `sb_publishable_...` → `SUPABASE_PUBLISHABLE_KEY` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (already filled in)
+   - Secret key `sb_secret_...` → `SUPABASE_SECRET_KEY` (**server only, never in the browser or in git**)
 4. **JWT keys.** Nothing to do for new projects: the API verifies tokens with the project's signing
    keys (JWKS). Only if your project still uses the *legacy JWT secret*, copy it into `SUPABASE_JWT_SECRET`.
 5. **Auth → URL Configuration.** Site URL: `http://localhost:3000` (your real domain later).
@@ -149,7 +150,7 @@ Browser ──cookies──▶ Next.js (proxy.ts refreshes Supabase session)
 2. **Scoped Prisma client.** `prisma.forLocation(id)` (from `scopeToLocation` in `packages/db`)
    adds `locationId` to every query on tenant-scoped models and blocks writes to another location.
 3. **Database.** Row Level Security is enabled on every table with no policies, so Supabase's
-   public Data API (anon/authenticated keys) cannot read anything. Only the API, connecting as the
+   public Data API (publishable key / signed-in users) cannot read anything. Only the API, connecting as the
    table owner, can. Storage objects live under `{agencyId}/{locationId}/` in a private bucket.
 
 ### Background jobs

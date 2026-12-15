@@ -19,7 +19,7 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().default('redis://localhost:6379'),
   SUPABASE_URL: z.url(),
-  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1),
+  SUPABASE_SECRET_KEY: z.string().min(1),
   /** Only for projects on the legacy HS256 secret; otherwise tokens are checked against JWKS. */
   SUPABASE_JWT_SECRET: z.string().optional().transform((v) => v || undefined),
   SUPABASE_STORAGE_BUCKET: z.string().default('media'),

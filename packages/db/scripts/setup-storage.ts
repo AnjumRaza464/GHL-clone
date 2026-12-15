@@ -8,7 +8,7 @@ import { createClient } from '@supabase/supabase-js';
 
 config({ path: path.resolve(__dirname, '../../../.env'), quiet: true });
 const bucket = process.env.SUPABASE_STORAGE_BUCKET || 'media';
-const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
   auth: { persistSession: false },
 });
 

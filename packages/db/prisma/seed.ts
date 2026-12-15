@@ -1,7 +1,7 @@
 /**
  * Demo data: one agency, two sub-accounts and one user per role.
  * Users are created in Supabase Auth (already confirmed) with the password "password123",
- * so this needs SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY in .env. Safe to run twice.
+ * so this needs SUPABASE_URL and SUPABASE_SECRET_KEY in .env. Safe to run twice.
  */
 import path from 'node:path';
 import { config } from 'dotenv';
@@ -10,7 +10,7 @@ import { createPrismaClient } from '../src/client';
 
 config({ path: path.resolve(__dirname, '../../../.env'), quiet: true });
 const prisma = createPrismaClient();
-const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
+const supabase = createClient(process.env.SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 

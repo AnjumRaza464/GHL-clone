@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from './lib/config';
+import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from './lib/config';
 
 const PUBLIC_PATHS = ['/login', '/register', '/auth/'];
 
@@ -10,7 +10,7 @@ const PUBLIC_PATHS = ['/login', '/register', '/auth/'];
  */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
-  const supabase = createServerClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  const supabase = createServerClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll: (toSet, headers) => {

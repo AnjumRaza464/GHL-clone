@@ -3,12 +3,12 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import { env } from '../config/env';
 
 /**
- * Server-side Supabase client with the service-role key. Never expose this key to the browser.
+ * Server-side Supabase client with the secret key (sb_secret_...). Never expose this key to the browser.
  * Wraps the few admin calls the API needs so tests can replace them.
  */
 @Injectable()
 export class SupabaseAdminService {
-  readonly client: SupabaseClient = createClient(env().SUPABASE_URL, env().SUPABASE_SERVICE_ROLE_KEY, {
+  readonly client: SupabaseClient = createClient(env().SUPABASE_URL, env().SUPABASE_SECRET_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
 
